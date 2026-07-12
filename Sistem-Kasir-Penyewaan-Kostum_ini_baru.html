@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Griya Sewa &middot; Sistem Kasir Penyewaan Kostum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#241A20;
+  --surface:#FBF7F2;
+  --surface-alt:#F1E7DC;
+  --card:#FFFFFF;
+  --primary:#7A2438;
+  --primary-dark:#511823;
+  --primary-tint:#F4E4E8;
+  --gold:#B98B4E;
+  --gold-light:#EFDDBB;
+  --emerald:#3F6B52;
+  --emerald-tint:#E4EEE8;
+  --amber:#B8752E;
+  --amber-tint:#F6E7D5;
+  --rose:#A23B4C;
+  --rose-tint:#F5E1E4;
+  --muted:#8A7B72;
+  --line:#E5D9CB;
+  --radius:14px;
+  --shadow: 0 8px 24px -12px rgba(36,26,32,0.25);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--surface);
+  color:var(--ink);
+  font-family:'Work Sans',sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.display{
+  font-family:'Fraunces',serif;
+  font-weight:600;
+  letter-spacing:-0.01em;
+  margin:0;
+}
+.mono{font-family:'IBM Plex Mono',monospace;}
+button{font-family:inherit;cursor:pointer;}
+::selection{background:var(--gold-light);}
+
+/* ---------- LOGIN ---------- */
+#login-screen{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(185,139,78,0.18), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(122,36,56,0.15), transparent 50%),
+    var(--surface);
+  padding:24px;
+}
+.login-card{
+  width:100%;
+  max-width:920px;
+  background:var(--card);
+  border-radius:22px;
+  box-shadow:var(--shadow);
+  display:grid;
+  grid-template-columns:1.1fr 1fr;
+  overflow:hidden;
+  border:1px solid var(--line);
+}
+.login-hero{
+  background:linear-gradient(155deg,var(--primary-dark),var(--primary) 70%);
+  color:#fff;
+  padding:48px 40px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  position:relative;
+  overflow:hidden;
+}
+.login-hero::after{
+  content:"";
+  position:absolute;
+  right:-60px;top:-60px;
+  width:220px;height:220px;
+  border:1px solid rgba(255,255,255,0.18);
+  border-radius:50%;
+}
+.login-hero::before{
+  content:"";
+  position:absolute;
+  right:20px;bottom:-90px;
+  width:260px;height:260px;
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:50%;
+}
+.eyebrow{
+  text-transform:uppercase;
+  letter-spacing:0.14em;
+  font-size:11px;
+  color:var(--gold-light);
+  font-weight:600;
+}
+.login-hero h1{font-size:34px;line-height:1.15;margin-top:14px;color:#fff;}
+.login-hero p{color:rgba(255,255,255,0.75);font-size:14px;line-height:1.6;margin-top:14px;max-width:320px;}
+.hero-stats{display:flex;gap:24px;margin-top:36px;position:relative;z-index:1;}
+.hero-stats div{border-left:2px solid var(--gold);padding-left:10px;}
+.hero-stats .num{font-family:'Fraunces',serif;font-size:22px;color:#fff;}
+.hero-stats .lbl{font-size:11px;color:rgba(255,255,255,0.65);}
+
+.login-form{padding:44px 40px;display:flex;flex-direction:column;}
+.login-form h2{font-size:22px;margin-bottom:6px;}
+.login-form>p{color:var(--muted);font-size:13px;margin:0 0 24px;}
+.role-list{display:flex;flex-direction:column;gap:10px;}
+.role-btn{
+  display:flex;align-items:center;gap:14px;
+  border:1px solid var(--line);
+  background:var(--surface);
+  border-radius:12px;
+  padding:14px 16px;
+  text-align:left;
+  transition:all .15s ease;
+}
+.role-btn:hover{border-color:var(--gold);background:var(--gold-light);transform:translateY(-1px);}
+.role-icon{
+  width:38px;height:38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--primary-tint);color:var(--primary);
+  font-family:'Fraunces',serif;font-weight:600;font-size:15px;
+  flex-shrink:0;
+}
+.role-btn .role-name{font-weight:600;font-size:14.5px;}
+.role-btn .role-desc{font-size:12px;color:var(--muted);margin-top:1px;}
+.login-footer{margin-top:auto;padding-top:24px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);}
+
+/* ---------- APP SHELL ---------- */
+#app-shell{display:none;min-height:100vh;grid-template-columns:240px 1fr;}
+#app-shell.active{display:grid;}
+.sidebar{
+  background:var(--primary-dark);
+  color:#f2e9e2;
+  padding:22px 16px;
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 22px;border-bottom:1px solid rgba(255,255,255,0.12);margin-bottom:16px;}
+.brand-mark{
+  width:34px;height:34px;border-radius:9px;
+  background:linear-gradient(155deg,var(--gold),#8a6636);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Fraunces',serif;color:#2b1f14;font-weight:700;font-size:15px;
+}
+.brand-name{font-family:'Fraunces',serif;font-size:16px;color:#fff;line-height:1.1;}
+.brand-sub{font-size:10px;letter-spacing:0.08em;color:rgba(255,255,255,0.5);text-transform:uppercase;}
+.nav-group-label{font-size:10.5px;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.4);margin:16px 10px 8px;}
+.nav-item{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 12px;border-radius:10px;
+  font-size:13.5px;color:rgba(255,255,255,0.82);
+  margin-bottom:2px;
+  border:none;background:transparent;width:100%;text-align:left;
+  transition:background .12s ease;
+}
+.nav-item .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:0.5;flex-shrink:0;}
+.nav-item:hover{background:rgba(255,255,255,0.06);}
+.nav-item.active{background:var(--gold);color:#2b1f14;font-weight:600;}
+.nav-item.active .dot{background:#2b1f14;opacity:0.7;}
+.sidebar-foot{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,0.12);}
+.user-chip{display:flex;align-items:center;gap:10px;padding:8px;}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);color:#2b1f14;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;font-family:'Fraunces',serif;}
+.user-name{font-size:13px;font-weight:600;color:#fff;}
+.user-role{font-size:10.5px;color:rgba(255,255,255,0.5);text-transform:capitalize;}
+.logout-btn{margin-top:10px;width:100%;background:transparent;border:1px solid rgba(255,255,255,0.18);color:rgba(255,255,255,0.75);padding:8px;border-radius:9px;font-size:12px;}
+.logout-btn:hover{border-color:var(--gold);color:#fff;}
+
+.main{padding:28px 34px 60px;overflow-x:hidden;}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:26px;gap:20px;flex-wrap:wrap;}
+.topbar .page-eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--gold);font-weight:600;}
+.topbar h1{font-size:26px;margin-top:4px;}
+.topbar .page-desc{color:var(--muted);font-size:13px;margin-top:4px;max-width:520px;}
+.date-badge{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:12.5px;color:var(--muted);white-space:nowrap;}
+.date-badge b{color:var(--ink);}
+
+/* views */
+.view{display:none;}
+.view.active{display:block;}
+
+/* stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px;}
+.stat-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;position:relative;overflow:hidden;}
+.stat-card .stat-label{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;}
+.stat-card .stat-value{font-family:'Fraunces',serif;font-size:26px;margin-top:8px;}
+.stat-card .stat-sub{font-size:11.5px;color:var(--emerald);margin-top:4px;font-weight:600;}
+.stat-card.accent{background:linear-gradient(150deg,var(--primary-dark),var(--primary));color:#fff;}
+.stat-card.accent .stat-label{color:rgba(255,255,255,0.65);}
+.stat-card.accent .stat-value{color:#fff;}
+.stat-card.accent .stat-sub{color:var(--gold-light);}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:20px;}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.panel-head h3{font-size:16.5px;}
+.panel-head .sub{font-size:12px;color:var(--muted);}
+
+.grid-2{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--surface);}
+.cell-main{font-weight:600;}
+.cell-sub{font-size:11.5px;color:var(--muted);}
+
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;}
+.badge-tersedia{background:var(--emerald-tint);color:var(--emerald);}
+.badge-disewa{background:var(--amber-tint);color:var(--amber);}
+.badge-perawatan{background:var(--rose-tint);color:var(--rose);}
+
+/* controls */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center;}
+input,select{
+  font-family:inherit;font-size:13px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:9px 12px;
+  background:var(--surface);
+  color:var(--ink);
+}
+input:focus,select:focus{outline:2px solid var(--gold-light);border-color:var(--gold);}
+.search-input{flex:1;min-width:180px;}
+.btn{
+  border:none;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px;
+}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-primary:hover{background:var(--primary-dark);}
+.btn-gold{background:var(--gold);color:#2b1f14;}
+.btn-gold:hover{background:#a67c42;}
+.btn-outline{background:transparent;border:1px solid var(--line);color:var(--ink);}
+.btn-outline:hover{border-color:var(--gold);}
+.btn-ghost{background:transparent;color:var(--primary);padding:7px 10px;}
+.btn-ghost:hover{background:var(--primary-tint);}
+.btn-sm{padding:6px 11px;font-size:12px;}
+.btn:disabled{opacity:0.45;cursor:not-allowed;}
+
+/* kostum grid (pos) */
+.kostum-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+.kostum-tile{
+  border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);
+  transition:all .12s ease;position:relative;
+}
+.kostum-tile.selectable:hover{border-color:var(--gold);box-shadow:var(--shadow);cursor:pointer;transform:translateY(-2px);}
+.kostum-tile.disabled{opacity:0.45;}
+.kostum-tile .kt-kategori{font-size:10px;text-transform:uppercase;letter-spacing:0.06em;color:var(--gold);font-weight:700;}
+.kostum-tile .kt-nama{font-family:'Fraunces',serif;font-size:15px;margin-top:5px;line-height:1.25;}
+.kostum-tile .kt-meta{font-size:11px;color:var(--muted);margin-top:6px;}
+.kostum-tile .kt-harga{font-family:'IBM Plex Mono',monospace;font-size:13px;margin-top:8px;font-weight:600;color:var(--primary);}
+
+/* nota / receipt card - signature element */
+.nota{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  position:sticky;top:20px;
+  overflow:hidden;
+}
+.nota-head{background:var(--primary-dark);color:#fff;padding:18px 20px;text-align:center;position:relative;}
+.nota-head .nota-brand{font-family:'Fraunces',serif;font-size:17px;}
+.nota-head .nota-tag{font-size:10.5px;color:var(--gold-light);letter-spacing:0.1em;text-transform:uppercase;margin-top:3px;}
+.nota-body{padding:18px 20px;}
+.nota-line{display:flex;justify-content:space-between;font-size:12.5px;padding:8px 0;border-bottom:1px dashed var(--line);}
+.nota-line:last-child{border-bottom:none;}
+.nota-line .l-name{color:var(--ink);font-weight:500;}
+.nota-line .l-meta{color:var(--muted);font-size:11px;display:block;}
+.nota-line .l-amt{font-family:'IBM Plex Mono',monospace;font-weight:600;}
+.nota-empty{padding:30px 20px;text-align:center;color:var(--muted);font-size:12.5px;}
+.nota-total{display:flex;justify-content:space-between;padding:14px 20px;background:var(--surface-alt);font-family:'Fraunces',serif;font-size:17px;border-top:1px solid var(--line);}
+.nota-total .amt{font-family:'IBM Plex Mono',monospace;color:var(--primary);}
+.nota-serrated{height:10px;background:
+  radial-gradient(circle at 8px 0, transparent 6px, var(--card) 6.5px) top/16px 10px repeat-x;
+}
+.nota-foot{padding:16px 20px 20px;}
+.nota-field{margin-bottom:10px;}
+.nota-field label{font-size:11px;color:var(--muted);display:block;margin-bottom:5px;}
+.nota-field input,.nota-field select{width:100%;}
+
+/* forms */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.field label{font-size:11.5px;color:var(--muted);display:block;margin-bottom:5px;font-weight:600;}
+.field input,.field select{width:100%;}
+.field{margin-bottom:2px;}
+
+/* modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(36,26,32,0.5);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;}
+.modal-overlay.active{display:flex;}
+.modal{background:var(--card);border-radius:16px;padding:26px;width:100%;max-width:440px;box-shadow:var(--shadow);}
+.modal h3{font-size:17px;margin-bottom:4px;}
+.modal .sub{font-size:12px;color:var(--muted);margin-bottom:18px;}
+.modal-actions{display:flex;gap:10px;margin-top:20px;}
+.modal-actions .btn{flex:1;justify-content:center;}
+.condition-pick{display:flex;gap:8px;margin-top:6px;}
+.condition-pick label{flex:1;}
+.condition-pick input{display:none;}
+.condition-pick span{
+  display:block;text-align:center;padding:10px 6px;border:1px solid var(--line);border-radius:9px;font-size:12px;font-weight:600;color:var(--muted);
+}
+.condition-pick input:checked + span{border-color:var(--primary);background:var(--primary-tint);color:var(--primary);}
+
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-state .em-icon{font-size:30px;margin-bottom:8px;}
+
+/* laporan bars */
+.bars{display:flex;align-items:flex-end;gap:10px;height:150px;padding:10px 4px 0;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;}
+.bar-col .bar{width:100%;max-width:34px;background:linear-gradient(180deg,var(--gold),var(--primary));border-radius:6px 6px 2px 2px;}
+.bar-col .bar-lbl{font-size:10px;color:var(--muted);margin-top:6px;}
+
+.lap-tab-btn{font-size:12.5px;}
+.lap-tab-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.lap-panel{display:none;}
+.lap-panel.active{display:block;}
+.riwayat-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);}
+.riwayat-row:last-child{border-bottom:none;}
+
+.toast{
+  position:fixed;bottom:26px;right:26px;background:var(--ink);color:#fff;
+  padding:13px 20px;border-radius:11px;font-size:13px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:10px;z-index:80;
+  transform:translateY(20px);opacity:0;transition:all .25s ease;pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast .tick{color:var(--gold);font-weight:700;}
+
+@media (max-width:900px){
+  .login-card{grid-template-columns:1fr;}
+  .login-hero{display:none;}
+  #app-shell.active{grid-template-columns:1fr;}
+  .sidebar{display:none;}
+  .stat-grid{grid-template-columns:repeat(2,1fr);}
+  .grid-2{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-hero">
+      <div>
+        <div class="eyebrow">Griya Sewa &middot; Pekalongan</div>
+        <h1>Sistem Kasir Penyewaan Kostum &amp; Dress</h1>
+        <p>Kelola pencarian kostum, transaksi sewa, pengembalian, dan laporan &mdash; menggantikan pencatatan manual di buku kasir.</p>
+      </div>
+      <div class="hero-stats">
+        <div><div class="num">11</div><div class="lbl">Fitur Fungsional</div></div>
+        <div><div class="num">3</div><div class="lbl">Peran Pengguna</div></div>
+        <div><div class="num">83.6</div><div class="lbl">Function Point</div></div>
+      </div>
+    </div>
+    <div class="login-form">
+      <h2>Masuk ke Sistem</h2>
+      <p>Masukkan username &amp; password akun Anda.</p>
+
+      <div class="field" style="margin-bottom:12px;">
+        <label>Username</label>
+        <input id="login-username" placeholder="Contoh: sari" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('login-password').focus()">
+      </div>
+      <div class="field" style="margin-bottom:6px;">
+        <label>Password</label>
+        <input id="login-password" type="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div id="login-error" style="display:none;color:var(--primary);font-size:12.5px;font-weight:600;margin:8px 0 0;"></div>
+      <button class="role-btn" style="justify-content:center;margin-top:16px;border-color:var(--primary);color:var(--primary);" onclick="doLogin()">
+        <div class="role-name">Masuk</div>
+      </button>
+
+      <div class="nav-group-label" style="margin-top:22px;">Akun demo per peran</div>
+      <div class="role-list">
+        <button class="role-btn" onclick="fillLogin('sari','sari123')">
+          <div class="role-icon">K</div>
+          <div>
+            <div class="role-name">Kasir &middot; Sari Wulandari</div>
+            <div class="role-desc">username: sari &middot; password: sari123</div>
+          </div>
+        </button>
+        <button class="role-btn" onclick="fillLogin('diki','diki123')">
+          <div class="role-icon">A</div>
+          <div>
+            <div class="role-name">Admin &middot; Diki Ramadhan</div>
+            <div class="role-desc">username: diki &middot; password: diki123</div>
+          </div>
+        </button>
+        <button class="role-btn" onclick="fillLogin('ratna','ratna123')">
+          <div class="role-icon">P</div>
+          <div>
+            <div class="role-name">Pemilik &middot; Ibu Ratna</div>
+            <div class="role-desc">username: ratna &middot; password: ratna123</div>
+          </div>
+        </button>
+      </div>
+      <div class="login-footer">Prototipe implementasi desain &middot; berdasarkan System Request &ldquo;Sistem Kasir Penyewaan Kostum/Dress&rdquo;</div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= APP SHELL ================= -->
+<div id="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">GS</div>
+      <div>
+        <div class="brand-name">Griya Sewa</div>
+        <div class="brand-sub">Kasir Kostum</div>
+      </div>
+    </div>
+
+    <div class="nav-group-label">Menu</div>
+    <div id="nav-list"></div>
+
+    <div class="sidebar-foot">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">S</div>
+        <div>
+          <div class="user-name" id="user-name">&mdash;</div>
+          <div class="user-role" id="user-role">&mdash;</div>
+        </div>
+      </div>
+      <button class="logout-btn" onclick="logout()">Keluar</button>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <section class="view" id="view-dashboard">
+      <div class="topbar">
+        <div>
+          <div class="page-eyebrow">Ringkasan</div>
+          <h1>Dashboard</h1>
+          <div class="page-desc">Kondisi operasional toko hari ini.</div>
+        </div>
+        <div class="date-badge">Hari ini &middot; <b id="today-label"></b></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card accent">
+          <div class="stat-label">Pendapatan Hari Ini</div>
+          <div class="stat-value" id="stat-revenue">Rp 0</div>
+          <div class="stat-sub">Dari transaksi tercatat</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Kostum Tersedia</div>
+          <div class="stat-value" id="stat-available">0</div>
+          <div class="stat-sub" id="stat-available-sub">dari total koleksi</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sedang Disewa</div>
+          <div class="stat-value" id="stat-rented">0</div>
+          <div class="stat-sub">Belum dikembalikan</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Pelanggan</div>
+          <div class="stat-value" id="stat-customers">0</div>
+          <div class="stat-sub">Terdaftar di sistem</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Transaksi Terbaru</h3>
+              <div class="sub">5 transaksi terakhir</div>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Nota</th><th>Penyewa</th><th>Kostum</th><th>Status</th><th>Total</th></tr></thead>
+            <tbody id="recent-tx-body"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>Perlu Perhatian</h3><div class="sub">Kostum status perawatan</div></div>
+          </div>
+          <div id="attention-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DATA KOSTUM -->
+    <section class="view" id="view-kostum">
+      <div class="topbar">
+        <div>
+          <div class="page-eyebrow">Inventaris</div>
+          <h1>Data Kostum</h1>
+          <div class="page-desc">Kelola koleksi kostum/dress beserta kategori, ukuran, harga sewa, dan status ketersediaan.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <input class="search-input" id="kostum-search" placeholder="Cari nama kostum..." oninput="renderKostumTable()">
+          <select id="kostum-filter-kategori" onchange="renderKostumTable()"><option value="">Semua Kategori</option></select>
+          <select id="kostum-filter-ukuran" onchange="renderKostumTable()"><option value="">Semua Ukuran</option></select>
+          <select id="kostum-filter-status" onchange="renderKostumTable()">
+            <option value="">Semua Status</option>
+            <option value="Tersedia">Tersedia</option>
+            <option value="Disewa">Disewa</option>
+            <option value="Perawatan">Perawatan</option>
+          </select>
+          <button class="btn btn-primary" id="kostum-add-btn" onclick="openKostumModal()" style="margin-left:auto;">+ Tambah Kostum</button>
+        </div>
+        <table>
+          <thead><tr><th>Kostum</th><th>Kategori</th><th>Ukuran</th><th>Harga/Hari</th><th>Status</th><th></th></tr></thead>
+          <tbody id="kostum-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- KATEGORI & UKURAN -->
+    <section class="view" id="view-kategori">
+      <div class="topbar">
+        <div>
+          <div class="page-eyebrow">Master Data</div>
+          <h1>Kategori &amp; Ukuran</h1>
+          <div class="page-desc">Data master yang menjadi acuan input saat menambah kostum dan filter pencarian.</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>Kategori Kostum</h3><div class="sub">Jenis pengelompokan kostum/dress</div></div>
+          </div>
+          <div class="toolbar">
+            <input class="search-input" id="kategori-new-input" placeholder="Nama kategori baru...">
+            <button class="btn btn-primary" onclick="addKategori()">+ Tambah</button>
+          </div>
+          <table>
+            <thead><tr><th>Kategori</th><th>Jumlah Kostum</th><th></th></tr></thead>
+            <tbody id="kategori-table-body"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>Ukuran</h3><div class="sub">Ukuran yang tersedia untuk kostum</div></div>
+          </div>
+          <div class="toolbar">
+            <input class="search-input" id="ukuran-new-input" placeholder="Nama ukuran baru...">
+            <button class="btn btn-primary" onclick="addUkuran()">+ Tambah</button>
+          </div>
+          <table>
+            <thead><tr><th>Ukuran</th><th>Jumlah Kostum</th><th></th></tr></thead>
+            <tbody id="ukuran-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PELANGGAN -->
+    <section class="view" id="view-pelanggan">
+      <div class="topbar">
+        <div>
+          <div class="page-eyebrow">Data Penyewa</div>
+          <h1>Data Pelanggan</h1>
+          <div class="page-desc">Nama, kontak, dan nomor identitas penyewa tersimpan terpusat.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="toolbar">
+          <input class="search-input" id="pelanggan-search" placeholder="Cari nama / kontak..." oninput="renderPelangganTable()">
+          <button class="btn btn-primary" onclick="openPelangganModal()" style="margin-left:auto;">+ Tambah Pelanggan</button>
+        </div>
+        <table>
+          <thead><tr><th>Nama</th><th>Kontak</th><th>No. Identitas</th><th>Total Sewa</th><th></th></tr></thead>
+          <tbody id="pelanggan-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TRANSAKSI -->
+    <section class="view" id="view-transaksi">
+      <div class="topbar">
+        <div>
+          <div class="page-eyebrow">Kasir</div>
+          <h1>Transaksi Penyewaan</h1>
+          <div class="page-desc">Pilih kostum yang tersedia, tentukan penyewa dan tanggal, lalu proses pembayaran.</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3>1. Pilih Kostum</h3><div class="sub">Hanya menampilkan kostum berstatus tersedia</div></div>
+            </div>
+            <div class="toolbar">
+              <input class="search-input" id="tx-search" placeholder="Cari kostum..." oninput="renderKostumGrid()">
+              <select id="tx-filter-kategori" onchange="renderKostumGrid()"><option value="">Semua Kategori</option></select>
+              <select id="tx-filter-ukuran" onchange="renderKostumGrid()"><option value="">Semua Ukuran</option></select>
+            </div>
+            <div class="kostum-grid" id="tx-kostum-grid"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><div><h3>2. Data Penyewa &amp; Tanggal</h3></div></div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Pelanggan</label>
+                <select id="tx-pelanggan" onchange="updateNota()"></select>
+              </div>
+              <div class="field">
+                <label>Metode Pembayaran</label>
+                <select id="tx-metode" onchange="updateNota()">
+                  <option>Tunai</option><option>Transfer</option><option>QRIS</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Tanggal Sewa</label>
+                <input type="date" id="tx-tgl-sewa" onchange="updateNota()">
+              </div>
+              <div class="field">
+                <label>Tanggal Kembali</label>
+                <input type="date" id="tx-tgl-kembali" onchange="updateNota()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nota" id="nota-panel">
+          <div class="nota-head">
+            <div class="nota-brand">Griya Sewa</div>
+            <div class="nota-tag">Nota Penyewaan</div>
+          </div>
+          <div class="nota-body" id="nota-items">
+            <div class="nota-empty">Belum ada kostum dipilih.<br>Klik kartu kostum di sebelah kiri untuk menambah.</div>
+          </div>
+          <div class="nota-total"><span>Total</span><span class="amt" id="nota-total">Rp 0</span></div>
+          <div class="nota-serrated"></div>
+          <div class="nota-foot">
+            <button class="btn btn-gold" style="width:100%;justify-content:center;" onclick="prosesPembayaran()">Proses &amp; Cetak Nota</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PENGEMBALIAN -->
+    <section class="view" id="view-pengembalian">
+      <div class="topbar">
+        <div>
+          <div class="page-eyebrow">Kasir</div>
+          <h1>Pengembalian Kostum</h1>
+          <div class="page-desc">Periksa kondisi fisik kostum saat dikembalikan, sistem memperbarui status secara otomatis.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h3>Sedang Disewa</h3><div class="sub">Menunggu pengembalian dari penyewa</div></div>
+        </div>
+        <table>
+          <thead><tr><th>Nota</th><th>Penyewa</th><th>Kostum</th><th>Jatuh Tempo</th><th>Total</th><th></th></tr></thead>
+          <tbody id="pengembalian-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- LAPORAN -->
+    <section class="view" id="view-laporan">
+      <div class="topbar">
+        <div>
+          <div class="page-eyebrow">Analisis</div>
+          <h1>Laporan</h1>
+          <div class="page-desc">Laporan harian, bulanan, stok, dan pengembalian &mdash; dibuat otomatis oleh sistem per periode.</div>
+        </div>
+      </div>
+
+      <div class="toolbar" style="margin-bottom:22px;">
+        <button class="btn btn-outline lap-tab-btn" data-tab="harian" onclick="setLapTab('harian')">Laporan Harian</button>
+        <button class="btn btn-outline lap-tab-btn" data-tab="bulanan" onclick="setLapTab('bulanan')">Laporan Bulanan</button>
+        <button class="btn btn-outline lap-tab-btn" data-tab="stok" onclick="setLapTab('stok')">Laporan Stok</button>
+        <button class="btn btn-outline lap-tab-btn" data-tab="pengembalian" onclick="setLapTab('pengembalian')">Laporan Pengembalian</button>
+      </div>
+
+      <!-- HARIAN -->
+      <div class="lap-panel" id="lap-harian">
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>Pilih Tanggal</h3><div class="sub">Rekap transaksi pada tanggal terpilih</div></div>
+            <input type="date" id="lap-harian-date" onchange="renderLaporanHarian()">
+          </div>
+          <div class="stat-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:0;">
+            <div class="stat-card accent">
+              <div class="stat-label">Pendapatan Tanggal Ini</div>
+              <div class="stat-value" id="lh-total">Rp 0</div>
+              <div class="stat-sub">Total nota diterbitkan</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Jumlah Transaksi</div>
+              <div class="stat-value" id="lh-count">0</div>
+              <div class="stat-sub">Pada tanggal terpilih</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Detail Transaksi</h3></div></div>
+          <table>
+            <thead><tr><th>Nota</th><th>Penyewa</th><th>Kostum</th><th>Metode</th><th>Status</th><th>Total</th></tr></thead>
+            <tbody id="lh-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BULANAN -->
+      <div class="lap-panel" id="lap-bulanan">
+        <div class="panel">
+          <div class="panel-head">
+            <div><h3>Pilih Bulan</h3><div class="sub">Rekap pendapatan sepanjang bulan terpilih</div></div>
+            <input type="month" id="lap-bulan-pilih" onchange="renderLaporanBulanan()">
+          </div>
+          <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:0;">
+            <div class="stat-card accent">
+              <div class="stat-label">Total Pendapatan Bulan Ini</div>
+              <div class="stat-value" id="lb-total">Rp 0</div>
+              <div class="stat-sub">Seluruh transaksi bulan terpilih</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Jumlah Transaksi</div>
+              <div class="stat-value" id="lb-count">0</div>
+              <div class="stat-sub">Nota diterbitkan</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Rata-rata / Transaksi</div>
+              <div class="stat-value" id="lb-avg">Rp 0</div>
+              <div class="stat-sub">Nilai transaksi rata-rata</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Pendapatan per Hari</h3></div></div>
+          <div class="bars" id="lb-bars"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Seluruh Transaksi Bulan Ini</h3></div></div>
+          <table>
+            <thead><tr><th>Nota</th><th>Tanggal</th><th>Penyewa</th><th>Kostum</th><th>Metode</th><th>Status</th><th>Total</th></tr></thead>
+            <tbody id="lb-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- STOK -->
+      <div class="lap-panel" id="lap-stok">
+        <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="stat-card accent">
+            <div class="stat-label">Total Koleksi Kostum</div>
+            <div class="stat-value" id="ls-total">0</div>
+            <div class="stat-sub">Seluruh item terdaftar</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Tersedia</div>
+            <div class="stat-value" id="ls-tersedia">0</div>
+            <div class="stat-sub">Siap disewakan</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Disewa / Perawatan</div>
+            <div class="stat-value" id="ls-lain">0</div>
+            <div class="stat-sub">Belum siap disewakan</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Rekap Stok per Kategori</h3></div></div>
+          <table>
+            <thead><tr><th>Kategori</th><th>Total</th><th>Tersedia</th><th>Disewa</th><th>Perawatan</th></tr></thead>
+            <tbody id="ls-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PENGEMBALIAN -->
+      <div class="lap-panel" id="lap-pengembalian-report">
+        <div class="stat-grid" style="grid-template-columns:repeat(3,1fr);">
+          <div class="stat-card accent">
+            <div class="stat-label">Total Pengembalian Tercatat</div>
+            <div class="stat-value" id="lr-count">0</div>
+            <div class="stat-sub">Sepanjang riwayat sistem</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Kondisi Baik</div>
+            <div class="stat-value" id="lr-baik">0</div>
+            <div class="stat-sub">Tanpa denda kerusakan</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Total Denda Kerusakan</div>
+            <div class="stat-value" id="lr-denda">Rp 0</div>
+            <div class="stat-sub">Rusak ringan &amp; berat</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3>Riwayat Pengembalian</h3></div></div>
+          <table>
+            <thead><tr><th>Nota</th><th>Penyewa</th><th>Kostum</th><th>Rencana Kembali</th><th>Kembali Aktual</th><th>Kondisi</th><th>Denda</th></tr></thead>
+            <tbody id="lr-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Modal: tambah/edit kostum -->
+<div class="modal-overlay" id="modal-kostum">
+  <div class="modal">
+    <h3 id="km-title">Tambah Kostum</h3>
+    <div class="sub">Lengkapi detail kostum/dress.</div>
+    <div class="field" style="margin-bottom:12px;">
+      <label>Nama Kostum</label>
+      <input id="km-nama" placeholder="Contoh: Kebaya Modern Merah">
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>Kategori</label>
+        <select id="km-kategori"></select>
+      </div>
+      <div class="field"><label>Ukuran</label>
+        <select id="km-ukuran"></select>
+      </div>
+      <div class="field"><label>Harga Sewa / Hari (Rp)</label><input id="km-harga" type="number" placeholder="150000"></div>
+      <div class="field"><label>Status</label>
+        <select id="km-status"><option>Tersedia</option><option>Disewa</option><option>Perawatan</option></select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-kostum')">Batal</button>
+      <button class="btn btn-primary" onclick="saveKostum()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: tambah pelanggan -->
+<div class="modal-overlay" id="modal-pelanggan">
+  <div class="modal">
+    <h3>Tambah Pelanggan</h3>
+    <div class="sub">Data penyewa untuk pencatatan transaksi.</div>
+    <div class="field" style="margin-bottom:12px;"><label>Nama Lengkap</label><input id="pl-nama" placeholder="Nama pelanggan"></div>
+    <div class="field" style="margin-bottom:12px;"><label>No. Kontak</label><input id="pl-kontak" placeholder="08xxxxxxxxxx"></div>
+    <div class="field"><label>No. Identitas (KTP)</label><input id="pl-ktp" placeholder="33xxxxxxxxxxxxx"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-pelanggan')">Batal</button>
+      <button class="btn btn-primary" onclick="savePelanggan()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: riwayat transaksi pelanggan (Query) -->
+<div class="modal-overlay" id="modal-riwayat">
+  <div class="modal" style="max-width:480px;">
+    <h3 id="rw-title">Riwayat Transaksi</h3>
+    <div class="sub" id="rw-sub">&mdash;</div>
+    <div id="rw-body" style="max-height:340px;overflow-y:auto;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModal('modal-riwayat')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: pengembalian -->
+<div class="modal-overlay" id="modal-pengembalian">
+  <div class="modal">
+    <h3>Periksa Kondisi Kostum</h3>
+    <div class="sub" id="pg-info">&mdash;</div>
+    <label style="font-size:11.5px;color:var(--muted);font-weight:600;">Kondisi saat dikembalikan</label>
+    <div class="condition-pick">
+      <label><input type="radio" name="kondisi" value="Baik" checked><span>Baik</span></label>
+      <label><input type="radio" name="kondisi" value="Rusak Ringan"><span>Rusak Ringan</span></label>
+      <label><input type="radio" name="kondisi" value="Rusak Berat"><span>Rusak Berat</span></label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-pengembalian')">Batal</button>
+      <button class="btn btn-primary" onclick="konfirmasiPengembalian()">Konfirmasi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: cetak nota -->
+<div class="modal-overlay" id="modal-nota-cetak">
+  <div class="modal" style="max-width:380px;padding:0;overflow:hidden;">
+    <div class="nota" style="position:static;border:none;border-radius:0;">
+      <div class="nota-head">
+        <div class="nota-brand">Griya Sewa</div>
+        <div class="nota-tag">Nota Penyewaan Kostum</div>
+      </div>
+      <div class="nota-body" id="cetak-nota-body"></div>
+      <div class="nota-total"><span>Total Dibayar</span><span class="amt" id="cetak-nota-total">Rp 0</span></div>
+      <div class="nota-serrated"></div>
+      <div style="padding:16px 20px 22px;text-align:center;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:14px;">Terima kasih telah menyewa di Griya Sewa &middot; Pekalongan</div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="closeModal('modal-nota-cetak')">Selesai</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span class="tick">&#10003;</span><span id="toast-msg"></span></div>
+
+<script>
+/* ---------------- STATE ---------------- */
+let KATEGORI = ["Kebaya","Gaun Pesta","Jas","Baju Adat","Batik","Kostum Anak"];
+let UKURAN = ["S","M","L","XL","All Size"];
+let returnsLog = [
+  {txId:"TX-1040",pelanggan:"Citra Dewi",kostum:"Gaun Pesta Sequin Navy",tglKembaliRencana:offsetDate(-2),tglKembaliAktual:offsetDate(-2),kondisi:"Baik",denda:0},
+  {txId:"TX-1039",pelanggan:"Ayu Lestari",kostum:"Batik Couple Motif Pekalongan",tglKembaliRencana:offsetDate(-3),tglKembaliAktual:offsetDate(-3),kondisi:"Baik",denda:0},
+  {txId:"TX-1038",pelanggan:"Budi Santoso",kostum:"Kostum Anak Putri Salju",tglKembaliRencana:offsetDate(-5),tglKembaliAktual:offsetDate(-4),kondisi:"Rusak Ringan",denda:50000},
+];
+const DENDA_KONDISI = {"Baik":0,"Rusak Ringan":50000,"Rusak Berat":150000};
+
+let kostumData = [
+  {id:1,nama:"Kebaya Modern Merah Marun",kategori:"Kebaya",ukuran:"M",harga:150000,status:"Tersedia"},
+  {id:2,nama:"Kebaya Encim Brokat Emas",kategori:"Kebaya",ukuran:"S",harga:175000,status:"Disewa"},
+  {id:3,nama:"Gaun Pesta Sequin Navy",kategori:"Gaun Pesta",ukuran:"L",harga:225000,status:"Tersedia"},
+  {id:4,nama:"Gaun Pesta Satin Emerald",kategori:"Gaun Pesta",ukuran:"M",harga:210000,status:"Perawatan"},
+  {id:5,nama:"Jas Formal Slimfit Hitam",kategori:"Jas",ukuran:"L",harga:180000,status:"Tersedia"},
+  {id:6,nama:"Jas Pengantin Ivory",kategori:"Jas",ukuran:"XL",harga:250000,status:"Tersedia"},
+  {id:7,nama:"Baju Adat Jawa Beskap",kategori:"Baju Adat",ukuran:"L",harga:160000,status:"Disewa"},
+  {id:8,nama:"Baju Adat Bali Payas Agung",kategori:"Baju Adat",ukuran:"All Size",harga:300000,status:"Tersedia"},
+  {id:9,nama:"Batik Couple Motif Pekalongan",kategori:"Batik",ukuran:"M",harga:120000,status:"Tersedia"},
+  {id:10,nama:"Kostum Anak Putri Salju",kategori:"Kostum Anak",ukuran:"S",harga:90000,status:"Tersedia"},
+];
+
+let pelangganData = [
+  {id:1,nama:"Ayu Lestari",kontak:"0812-3456-7801",ktp:"3375012345670001"},
+  {id:2,nama:"Budi Santoso",kontak:"0813-2233-4455",ktp:"3375019876540002"},
+  {id:3,nama:"Citra Dewi",kontak:"0857-6677-8899",ktp:"3375015566770003"},
+];
+
+let transaksiData = [
+  {id:"TX-1042",pelanggan:"Ayu Lestari",items:[{nama:"Kebaya Encim Brokat Emas",harga:175000,hari:2}],total:350000,metode:"Tunai",status:"Disewa",tglSewa:offsetDate(-1),tglKembali:offsetDate(1),tglTransaksi:offsetDate(-1)},
+  {id:"TX-1041",pelanggan:"Budi Santoso",items:[{nama:"Baju Adat Jawa Beskap",harga:160000,hari:3}],total:480000,metode:"QRIS",status:"Disewa",tglSewa:offsetDate(-2),tglKembali:offsetDate(1),tglTransaksi:offsetDate(-2)},
+  {id:"TX-1040",pelanggan:"Citra Dewi",items:[{nama:"Gaun Pesta Sequin Navy",harga:225000,hari:1}],total:225000,metode:"Transfer",status:"Selesai",tglSewa:offsetDate(-3),tglKembali:offsetDate(-2),tglTransaksi:offsetDate(-3)},
+  {id:"TX-1039",pelanggan:"Ayu Lestari",items:[{nama:"Batik Couple Motif Pekalongan",harga:120000,hari:2}],total:240000,metode:"Tunai",status:"Selesai",tglSewa:offsetDate(-5),tglKembali:offsetDate(-3),tglTransaksi:offsetDate(-5)},
+  {id:"TX-1038",pelanggan:"Budi Santoso",items:[{nama:"Kostum Anak Putri Salju",harga:90000,hari:1}],total:90000,metode:"Tunai",status:"Selesai",tglSewa:offsetDate(-6),tglKembali:offsetDate(-5),tglTransaksi:offsetDate(-6)},
+];
+
+let nextKostumId = 11;
+let nextPelangganId = 4;
+let nextTxNum = 1043;
+
+let currentUser = null;
+let currentView = "dashboard";
+let cart = []; // {kostumId, hari}
+let editingKostumId = null;
+let pengembalianTargetId = null;
+
+function offsetDate(days){
+  const d = new Date();
+  d.setDate(d.getDate()+days);
+  return d.toISOString().slice(0,10);
+}
+function fmtDate(iso){
+  const d = new Date(iso+"T00:00:00");
+  return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+}
+function fmtRp(n){
+  return "Rp " + Math.round(n).toLocaleString('id-ID');
+}
+
+/* ---------------- NAV CONFIG ---------------- */
+const NAV_BY_ROLE = {
+  Kasir: [
+    {id:'dashboard',label:'Dashboard'},
+    {id:'kostum',label:'Data Kostum'},
+    {id:'pelanggan',label:'Data Pelanggan'},
+    {id:'transaksi',label:'Transaksi Penyewaan'},
+    {id:'pengembalian',label:'Pengembalian'},
+    {id:'laporan',label:'Laporan'},
+  ],
+  Admin: [
+    {id:'dashboard',label:'Dashboard'},
+    {id:'kostum',label:'Data Kostum'},
+    {id:'kategori',label:'Kategori & Ukuran'},
+    {id:'pelanggan',label:'Data Pelanggan'},
+    {id:'transaksi',label:'Transaksi Penyewaan'},
+    {id:'pengembalian',label:'Pengembalian'},
+    {id:'laporan',label:'Laporan'},
+  ],
+  Pemilik: [
+    {id:'dashboard',label:'Dashboard'},
+    {id:'laporan',label:'Laporan'},
+    {id:'kostum',label:'Data Kostum'},
+  ],
+};
+
+/* ---------------- AKUN PENGGUNA ---------------- */
+const USERS = [
+  {username:'sari',  password:'sari123',  name:'Sari Wulandari', role:'Kasir'},
+  {username:'diki',  password:'diki123',  name:'Diki Ramadhan',  role:'Admin'},
+  {username:'ratna', password:'ratna123', name:'Ibu Ratna',      role:'Pemilik'},
+];
+
+/* ---------------- LOGIN / LOGOUT ---------------- */
+function fillLogin(username,password){
+  document.getElementById('login-username').value = username;
+  document.getElementById('login-password').value = password;
+  document.getElementById('login-error').style.display = 'none';
+  document.getElementById('login-password').focus();
+}
+
+function showLoginError(msg){
+  const el = document.getElementById('login-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function doLogin(){
+  const username = document.getElementById('login-username').value.trim().toLowerCase();
+  const password = document.getElementById('login-password').value;
+
+  if(!username || !password){
+    showLoginError('Username dan password wajib diisi.');
+    return;
+  }
+
+  const found = USERS.find(u => u.username.toLowerCase()===username);
+  if(!found){
+    showLoginError('Username tidak ditemukan.');
+    return;
+  }
+  if(found.password !== password){
+    showLoginError('Password salah. Silakan coba lagi.');
+    return;
+  }
+
+  login(found.role, found.name);
+}
+
+function login(role,name){
+  currentUser = {role,name};
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app-shell').classList.add('active');
+  document.getElementById('user-name').textContent = name;
+  document.getElementById('user-role').textContent = role;
+  document.getElementById('user-avatar').textContent = name.charAt(0);
+  buildNav();
+  populateFilterOptions();
+  goto('dashboard');
+}
+function logout(){
+  currentUser = null;
+  document.getElementById('app-shell').classList.remove('active');
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('login-username').value = '';
+  document.getElementById('login-password').value = '';
+  document.getElementById('login-error').style.display = 'none';
+}
+
+function buildNav(){
+  const list = NAV_BY_ROLE[currentUser.role];
+  const el = document.getElementById('nav-list');
+  el.innerHTML = list.map(item =>
+    `<button class="nav-item" data-view="${item.id}" onclick="goto('${item.id}')"><span class="dot"></span>${item.label}</button>`
+  ).join('');
+}
+
+function goto(view){
+  currentView = view;
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+view).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.view===view));
+
+  if(view==='dashboard') renderDashboard();
+  if(view==='kostum') renderKostumTable();
+  if(view==='kategori') renderKategoriUkuran();
+  if(view==='pelanggan') renderPelangganTable();
+  if(view==='transaksi') renderTransaksiView();
+  if(view==='pengembalian') renderPengembalianTable();
+  if(view==='laporan') { setLapTab(lapActiveTab); }
+
+  if(view==='kostum'){
+    document.getElementById('kostum-add-btn').style.display = currentUser.role==='Pemilik' ? 'none':'inline-flex';
+  }
+}
+
+/* ---------------- FILTER OPTIONS ---------------- */
+function populateFilterOptions(){
+  refreshKategoriUkuranSelects();
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('tx-tgl-sewa').value = today;
+  document.getElementById('tx-tgl-kembali').value = offsetDate(2);
+  document.getElementById('lap-harian-date').value = today;
+  document.getElementById('lap-bulan-pilih').value = today.slice(0,7);
+}
+
+/* Rebuilds every <select> that lists KATEGORI/UKURAN so they stay in sync
+   with the Kategori & Ukuran master data page. */
+function refreshKategoriUkuranSelects(){
+  ['kostum-filter-kategori','tx-filter-kategori'].forEach(id=>{
+    const sel = document.getElementById(id);
+    const current = sel.value;
+    sel.innerHTML = '<option value="">Semua Kategori</option>' + KATEGORI.map(k=>`<option value="${k}">${k}</option>`).join('');
+    sel.value = KATEGORI.includes(current) ? current : '';
+  });
+  ['kostum-filter-ukuran','tx-filter-ukuran'].forEach(id=>{
+    const sel = document.getElementById(id);
+    const current = sel.value;
+    sel.innerHTML = '<option value="">Semua Ukuran</option>' + UKURAN.map(u=>`<option value="${u}">${u}</option>`).join('');
+    sel.value = UKURAN.includes(current) ? current : '';
+  });
+  document.getElementById('km-kategori').innerHTML = KATEGORI.map(k=>`<option value="${k}">${k}</option>`).join('');
+  document.getElementById('km-ukuran').innerHTML = UKURAN.map(u=>`<option value="${u}">${u}</option>`).join('');
+}
+
+function refreshPelangganSelect(){
+  const sel = document.getElementById('tx-pelanggan');
+  sel.innerHTML = pelangganData.map(p=>`<option value="${p.id}">${p.nama}</option>`).join('');
+}
+
+/* ---------------- DASHBOARD ---------------- */
+function renderDashboard(){
+  document.getElementById('today-label').textContent = new Date().toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  const todayStr = new Date().toISOString().slice(0,10);
+  const revenueToday = transaksiData.filter(t=>t.tglTransaksi===todayStr).reduce((s,t)=>s+t.total,0);
+  document.getElementById('stat-revenue').textContent = fmtRp(revenueToday);
+
+  const avail = kostumData.filter(k=>k.status==='Tersedia').length;
+  document.getElementById('stat-available').textContent = avail;
+  document.getElementById('stat-available-sub').textContent = `dari ${kostumData.length} total koleksi`;
+  document.getElementById('stat-rented').textContent = kostumData.filter(k=>k.status==='Disewa').length;
+  document.getElementById('stat-customers').textContent = pelangganData.length;
+
+  const body = document.getElementById('recent-tx-body');
+  body.innerHTML = transaksiData.slice(0,5).map(t=>`
+    <tr>
+      <td class="mono">${t.id}</td>
+      <td>${t.pelanggan}</td>
+      <td>${t.items.map(i=>i.nama).join(', ')}</td>
+      <td>${statusBadge(t.status)}</td>
+      <td class="mono">${fmtRp(t.total)}</td>
+    </tr>`).join('');
+
+  const perawatan = kostumData.filter(k=>k.status==='Perawatan');
+  const attEl = document.getElementById('attention-list');
+  attEl.innerHTML = perawatan.length ? perawatan.map(k=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);">
+      <div>
+        <div style="font-weight:600;font-size:13px;">${k.nama}</div>
+        <div class="cell-sub">${k.kategori} &middot; Ukuran ${k.ukuran}</div>
+      </div>
+      ${statusBadge(k.status)}
+    </div>`).join('') : `<div class="empty-state" style="padding:20px;"><div class="em-icon">&#10003;</div>Tidak ada kostum yang perlu perawatan.</div>`;
+}
+
+function statusBadge(status){
+  const map = {Tersedia:'badge-tersedia',Disewa:'badge-disewa',Perawatan:'badge-perawatan',Selesai:'badge-tersedia',
+    Baik:'badge-tersedia','Rusak Ringan':'badge-disewa','Rusak Berat':'badge-perawatan'};
+  return `<span class="badge ${map[status]||'badge-tersedia'}">${status}</span>`;
+}
+
+/* ---------------- DATA KOSTUM ---------------- */
+function renderKostumTable(){
+  const q = document.getElementById('kostum-search').value.toLowerCase();
+  const fk = document.getElementById('kostum-filter-kategori').value;
+  const fu = document.getElementById('kostum-filter-ukuran').value;
+  const fs = document.getElementById('kostum-filter-status').value;
+  const rows = kostumData.filter(k=>
+    (!q || k.nama.toLowerCase().includes(q)) &&
+    (!fk || k.kategori===fk) &&
+    (!fu || k.ukuran===fu) &&
+    (!fs || k.status===fs)
+  );
+  const canEdit = currentUser.role !== 'Pemilik';
+  const body = document.getElementById('kostum-table-body');
+  if(!rows.length){
+    body.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="em-icon">&#128269;</div>Tidak ada kostum yang cocok dengan pencarian.</div></td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map(k=>`
+    <tr>
+      <td class="cell-main">${k.nama}</td>
+      <td>${k.kategori}</td>
+      <td>${k.ukuran}</td>
+      <td class="mono">${fmtRp(k.harga)}</td>
+      <td>${statusBadge(k.status)}</td>
+      <td>${canEdit ? `<button class="btn btn-ghost btn-sm" onclick="openKostumModal(${k.id})">Ubah</button>` : ''}</td>
+    </tr>`).join('');
+}
+
+function openKostumModal(id){
+  editingKostumId = id || null;
+  document.getElementById('km-title').textContent = id ? 'Ubah Kostum' : 'Tambah Kostum';
+  if(id){
+    const k = kostumData.find(x=>x.id===id);
+    document.getElementById('km-nama').value = k.nama;
+    document.getElementById('km-kategori').value = k.kategori;
+    document.getElementById('km-ukuran').value = k.ukuran;
+    document.getElementById('km-harga').value = k.harga;
+    document.getElementById('km-status').value = k.status;
+  } else {
+    document.getElementById('km-nama').value = '';
+    document.getElementById('km-kategori').value = KATEGORI[0];
+    document.getElementById('km-ukuran').value = UKURAN[0];
+    document.getElementById('km-harga').value = '';
+    document.getElementById('km-status').value = 'Tersedia';
+  }
+  document.getElementById('modal-kostum').classList.add('active');
+}
+function saveKostum(){
+  const nama = document.getElementById('km-nama').value.trim();
+  if(!nama){ showToast('Nama kostum wajib diisi'); return; }
+  const data = {
+    nama,
+    kategori: document.getElementById('km-kategori').value,
+    ukuran: document.getElementById('km-ukuran').value,
+    harga: Number(document.getElementById('km-harga').value)||0,
+    status: document.getElementById('km-status').value,
+  };
+  if(editingKostumId){
+    Object.assign(kostumData.find(k=>k.id===editingKostumId), data);
+    showToast('Data kostum diperbarui');
+  } else {
+    kostumData.push({id: nextKostumId++, ...data});
+    showToast('Kostum baru ditambahkan');
+  }
+  closeModal('modal-kostum');
+  renderKostumTable();
+}
+
+/* ---------------- KATEGORI & UKURAN (master data) ---------------- */
+function renderKategoriUkuran(){
+  const kBody = document.getElementById('kategori-table-body');
+  kBody.innerHTML = KATEGORI.map(k=>{
+    const jml = kostumData.filter(x=>x.kategori===k).length;
+    return `<tr>
+      <td class="cell-main">${k}</td>
+      <td>${jml} item</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="deleteKategori('${k}')">Hapus</button></td>
+    </tr>`;
+  }).join('');
+
+  const uBody = document.getElementById('ukuran-table-body');
+  uBody.innerHTML = UKURAN.map(u=>{
+    const jml = kostumData.filter(x=>x.ukuran===u).length;
+    return `<tr>
+      <td class="cell-main">${u}</td>
+      <td>${jml} item</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="deleteUkuran('${u}')">Hapus</button></td>
+    </tr>`;
+  }).join('');
+}
+function addKategori(){
+  const input = document.getElementById('kategori-new-input');
+  const val = input.value.trim();
+  if(!val){ showToast('Nama kategori wajib diisi'); return; }
+  if(KATEGORI.includes(val)){ showToast('Kategori sudah ada'); return; }
+  KATEGORI.push(val);
+  input.value = '';
+  refreshKategoriUkuranSelects();
+  renderKategoriUkuran();
+  showToast('Kategori ditambahkan');
+}
+function deleteKategori(k){
+  if(kostumData.some(x=>x.kategori===k)){ showToast('Tidak bisa dihapus, masih dipakai oleh kostum'); return; }
+  KATEGORI = KATEGORI.filter(x=>x!==k);
+  refreshKategoriUkuranSelects();
+  renderKategoriUkuran();
+  showToast('Kategori dihapus');
+}
+function addUkuran(){
+  const input = document.getElementById('ukuran-new-input');
+  const val = input.value.trim();
+  if(!val){ showToast('Nama ukuran wajib diisi'); return; }
+  if(UKURAN.includes(val)){ showToast('Ukuran sudah ada'); return; }
+  UKURAN.push(val);
+  input.value = '';
+  refreshKategoriUkuranSelects();
+  renderKategoriUkuran();
+  showToast('Ukuran ditambahkan');
+}
+function deleteUkuran(u){
+  if(kostumData.some(x=>x.ukuran===u)){ showToast('Tidak bisa dihapus, masih dipakai oleh kostum'); return; }
+  UKURAN = UKURAN.filter(x=>x!==u);
+  refreshKategoriUkuranSelects();
+  renderKategoriUkuran();
+  showToast('Ukuran dihapus');
+}
+
+/* ---------------- PELANGGAN ---------------- */
+function renderPelangganTable(){
+  const q = document.getElementById('pelanggan-search').value.toLowerCase();
+  const rows = pelangganData.filter(p=>!q || p.nama.toLowerCase().includes(q) || p.kontak.includes(q));
+  const body = document.getElementById('pelanggan-table-body');
+  if(!rows.length){
+    body.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="em-icon">&#128100;</div>Pelanggan tidak ditemukan.</div></td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map(p=>{
+    const jumlah = transaksiData.filter(t=>t.pelanggan===p.nama).length;
+    return `<tr>
+      <td class="cell-main">${p.nama}</td>
+      <td>${p.kontak}</td>
+      <td class="mono">${p.ktp}</td>
+      <td>${jumlah}x</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="openRiwayatModal(${p.id})">Riwayat</button></td>
+    </tr>`;
+  }).join('');
+}
+
+/* Query: Riwayat Transaksi per pelanggan */
+function openRiwayatModal(pelangganId){
+  const p = pelangganData.find(x=>x.id===pelangganId);
+  const rows = transaksiData.filter(t=>t.pelanggan===p.nama);
+  document.getElementById('rw-title').textContent = `Riwayat Transaksi \u2014 ${p.nama}`;
+  document.getElementById('rw-sub').textContent = `${p.kontak} \u00b7 ${rows.length} transaksi tercatat`;
+  const body = document.getElementById('rw-body');
+  body.innerHTML = rows.length ? rows.map(t=>`
+    <div class="riwayat-row">
+      <div>
+        <div style="font-weight:600;font-size:13px;">${t.id} <span class="cell-sub">&middot; ${fmtDate(t.tglTransaksi)}</span></div>
+        <div class="cell-sub">${t.items.map(i=>i.nama).join(', ')}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="mono" style="font-weight:600;font-size:13px;">${fmtRp(t.total)}</div>
+        ${statusBadge(t.status)}
+      </div>
+    </div>`).join('') : `<div class="empty-state" style="padding:20px;"><div class="em-icon">&#128203;</div>Belum ada riwayat transaksi.</div>`;
+  document.getElementById('modal-riwayat').classList.add('active');
+}
+function openPelangganModal(){
+  document.getElementById('pl-nama').value='';
+  document.getElementById('pl-kontak').value='';
+  document.getElementById('pl-ktp').value='';
+  document.getElementById('modal-pelanggan').classList.add('active');
+}
+function savePelanggan(){
+  const nama = document.getElementById('pl-nama').value.trim();
+  if(!nama){ showToast('Nama pelanggan wajib diisi'); return; }
+  pelangganData.push({
+    id: nextPelangganId++,
+    nama,
+    kontak: document.getElementById('pl-kontak').value.trim() || '-',
+    ktp: document.getElementById('pl-ktp').value.trim() || '-',
+  });
+  closeModal('modal-pelanggan');
+  renderPelangganTable();
+  refreshPelangganSelect();
+  showToast('Pelanggan baru ditambahkan');
+}
+
+/* ---------------- TRANSAKSI ---------------- */
+function renderTransaksiView(){
+  cart = [];
+  refreshPelangganSelect();
+  renderKostumGrid();
+  updateNota();
+}
+function renderKostumGrid(){
+  const q = document.getElementById('tx-search').value.toLowerCase();
+  const fk = document.getElementById('tx-filter-kategori').value;
+  const fu = document.getElementById('tx-filter-ukuran').value;
+  const list = kostumData.filter(k=>
+    (!q || k.nama.toLowerCase().includes(q)) &&
+    (!fk || k.kategori===fk) &&
+    (!fu || k.ukuran===fu)
+  );
+  const grid = document.getElementById('tx-kostum-grid');
+  if(!list.length){
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;"><div class="em-icon">&#128269;</div>Tidak ada kostum yang cocok.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(k=>{
+    const inCart = cart.some(c=>c.kostumId===k.id);
+    const disabled = k.status!=='Tersedia' && !inCart;
+    return `<div class="kostum-tile ${disabled?'disabled':'selectable'}" ${disabled?'':`onclick="toggleCart(${k.id})"`}>
+      <div class="kt-kategori">${k.kategori}</div>
+      <div class="kt-nama">${k.nama}</div>
+      <div class="kt-meta">Ukuran ${k.ukuran} &middot; ${inCart?'<b style="color:var(--primary)">Dipilih</b>':statusBadgeInline(k.status)}</div>
+      <div class="kt-harga">${fmtRp(k.harga)} /hari</div>
+    </div>`;
+  }).join('');
+}
+function statusBadgeInline(s){
+  if(s==='Tersedia') return 'Tersedia';
+  if(s==='Disewa') return 'Sedang disewa';
+  return 'Perawatan';
+}
+function toggleCart(id){
+  const idx = cart.findIndex(c=>c.kostumId===id);
+  if(idx>-1) cart.splice(idx,1);
+  else cart.push({kostumId:id});
+  renderKostumGrid();
+  updateNota();
+}
+function hitungHari(){
+  const s = document.getElementById('tx-tgl-sewa').value;
+  const k = document.getElementById('tx-tgl-kembali').value;
+  if(!s||!k) return 1;
+  const d = Math.round((new Date(k)-new Date(s))/86400000);
+  return Math.max(d,1);
+}
+function updateNota(){
+  const hari = hitungHari();
+  const itemsBox = document.getElementById('nota-items');
+  if(!cart.length){
+    itemsBox.innerHTML = `<div class="nota-empty">Belum ada kostum dipilih.<br>Klik kartu kostum di sebelah kiri untuk menambah.</div>`;
+    document.getElementById('nota-total').textContent = fmtRp(0);
+    return;
+  }
+  let total = 0;
+  itemsBox.innerHTML = cart.map(c=>{
+    const k = kostumData.find(x=>x.id===c.kostumId);
+    const sub = k.harga*hari;
+    total += sub;
+    return `<div class="nota-line">
+      <div>
+        <span class="l-name">${k.nama}</span>
+        <span class="l-meta">${fmtRp(k.harga)} &times; ${hari} hari</span>
+      </div>
+      <span class="l-amt">${fmtRp(sub)}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('nota-total').textContent = fmtRp(total);
+}
+function prosesPembayaran(){
+  if(!cart.length){ showToast('Pilih minimal satu kostum terlebih dahulu'); return; }
+  const pelId = Number(document.getElementById('tx-pelanggan').value);
+  const pel = pelangganData.find(p=>p.id===pelId);
+  const hari = hitungHari();
+  const metode = document.getElementById('tx-metode').value;
+  const tglSewa = document.getElementById('tx-tgl-sewa').value;
+  const tglKembali = document.getElementById('tx-tgl-kembali').value;
+
+  const items = cart.map(c=>{
+    const k = kostumData.find(x=>x.id===c.kostumId);
+    k.status = 'Disewa';
+    return {nama:k.nama,harga:k.harga,hari};
+  });
+  const total = items.reduce((s,i)=>s+i.harga*i.hari,0);
+  const tx = {
+    id:`TX-${nextTxNum++}`,pelanggan:pel.nama,items,total,metode,status:'Disewa',
+    tglSewa,tglKembali,tglTransaksi:new Date().toISOString().slice(0,10)
+  };
+  transaksiData.unshift(tx);
+
+  // print nota
+  document.getElementById('cetak-nota-body').innerHTML = `
+    <div class="nota-line"><div><span class="l-name">${tx.id}</span><span class="l-meta">${fmtDate(tx.tglTransaksi)}</span></div></div>
+    <div class="nota-line"><div><span class="l-name">Penyewa</span><span class="l-meta">${tx.pelanggan}</span></div></div>
+    <div class="nota-line"><div><span class="l-name">Sewa &rarr; Kembali</span><span class="l-meta">${fmtDate(tx.tglSewa)} &rarr; ${fmtDate(tx.tglKembali)}</span></div></div>
+    ${items.map(i=>`<div class="nota-line"><div><span class="l-name">${i.nama}</span><span class="l-meta">${fmtRp(i.harga)} &times; ${i.hari} hari</span></div><span class="l-amt">${fmtRp(i.harga*i.hari)}</span></div>`).join('')}
+    <div class="nota-line"><div><span class="l-name">Metode Bayar</span><span class="l-meta">${tx.metode}</span></div></div>
+  `;
+  document.getElementById('cetak-nota-total').textContent = fmtRp(total);
+  document.getElementById('modal-nota-cetak').classList.add('active');
+
+  cart = [];
+  renderKostumGrid();
+  updateNota();
+  showToast('Transaksi berhasil disimpan');
+}
+
+/* ---------------- PENGEMBALIAN ---------------- */
+function renderPengembalianTable(){
+  const rows = transaksiData.filter(t=>t.status==='Disewa');
+  const body = document.getElementById('pengembalian-table-body');
+  if(!rows.length){
+    body.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="em-icon">&#128717;</div>Tidak ada kostum yang sedang disewa.</div></td></tr>`;
+    return;
+  }
+  body.innerHTML = rows.map(t=>`
+    <tr>
+      <td class="mono">${t.id}</td>
+      <td>${t.pelanggan}</td>
+      <td>${t.items.map(i=>i.nama).join(', ')}</td>
+      <td>${fmtDate(t.tglKembali)}</td>
+      <td class="mono">${fmtRp(t.total)}</td>
+      <td><button class="btn btn-gold btn-sm" onclick="openPengembalianModal('${t.id}')">Proses Kembali</button></td>
+    </tr>`).join('');
+}
+function openPengembalianModal(txId){
+  pengembalianTargetId = txId;
+  const t = transaksiData.find(x=>x.id===txId);
+  document.getElementById('pg-info').textContent = `${t.id} \u2014 ${t.pelanggan} \u2014 ${t.items.map(i=>i.nama).join(', ')}`;
+  document.querySelector('input[name="kondisi"][value="Baik"]').checked = true;
+  document.getElementById('modal-pengembalian').classList.add('active');
+}
+function konfirmasiPengembalian(){
+  const kondisi = document.querySelector('input[name="kondisi"]:checked').value;
+  const t = transaksiData.find(x=>x.id===pengembalianTargetId);
+  t.status = 'Selesai';
+  const todayStr = new Date().toISOString().slice(0,10);
+  t.items.forEach(i=>{
+    const k = kostumData.find(x=>x.nama===i.nama);
+    if(k) k.status = kondisi==='Baik' ? 'Tersedia' : 'Perawatan';
+    returnsLog.unshift({
+      txId: t.id, pelanggan: t.pelanggan, kostum: i.nama,
+      tglKembaliRencana: t.tglKembali, tglKembaliAktual: todayStr,
+      kondisi, denda: DENDA_KONDISI[kondisi]
+    });
+  });
+  closeModal('modal-pengembalian');
+  renderPengembalianTable();
+  const denda = DENDA_KONDISI[kondisi];
+  showToast(denda>0 ? `Pengembalian dicatat \u2014 ${kondisi}, denda ${fmtRp(denda)}` : `Pengembalian dicatat \u2014 kondisi: ${kondisi}`);
+}
+
+/* ---------------- LAPORAN (Harian / Bulanan / Stok / Pengembalian) ---------------- */
+let lapActiveTab = 'harian';
+function setLapTab(tab){
+  lapActiveTab = tab;
+  document.querySelectorAll('.lap-tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  document.querySelectorAll('.lap-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(tab==='pengembalian' ? 'lap-pengembalian-report' : 'lap-'+tab).classList.add('active');
+  if(tab==='harian') renderLaporanHarian();
+  if(tab==='bulanan') renderLaporanBulanan();
+  if(tab==='stok') renderLaporanStok();
+  if(tab==='pengembalian') renderLaporanPengembalian();
+}
+
+/* Output: Laporan Harian */
+function renderLaporanHarian(){
+  const tgl = document.getElementById('lap-harian-date').value || new Date().toISOString().slice(0,10);
+  const rows = transaksiData.filter(t=>t.tglTransaksi===tgl);
+  const total = rows.reduce((s,t)=>s+t.total,0);
+  document.getElementById('lh-total').textContent = fmtRp(total);
+  document.getElementById('lh-count').textContent = rows.length;
+  const body = document.getElementById('lh-table-body');
+  body.innerHTML = rows.length ? rows.map(t=>`
+    <tr>
+      <td class="mono">${t.id}</td>
+      <td>${t.pelanggan}</td>
+      <td>${t.items.map(i=>i.nama).join(', ')}</td>
+      <td>${t.metode}</td>
+      <td>${statusBadge(t.status)}</td>
+      <td class="mono">${fmtRp(t.total)}</td>
+    </tr>`).join('') : `<tr><td colspan="6"><div class="empty-state"><div class="em-icon">&#128197;</div>Tidak ada transaksi pada tanggal ini.</div></td></tr>`;
+}
+
+/* Output: Laporan Bulanan */
+function renderLaporanBulanan(){
+  const bulan = document.getElementById('lap-bulan-pilih').value || new Date().toISOString().slice(0,7);
+  const rows = transaksiData.filter(t=>t.tglTransaksi.slice(0,7)===bulan);
+  const total = rows.reduce((s,t)=>s+t.total,0);
+  document.getElementById('lb-total').textContent = fmtRp(total);
+  document.getElementById('lb-count').textContent = rows.length;
+  document.getElementById('lb-avg').textContent = fmtRp(rows.length ? total/rows.length : 0);
+
+  const [y,m] = bulan.split('-').map(Number);
+  const daysInMonth = new Date(y, m, 0).getDate();
+  const dayTotals = Array.from({length:daysInMonth},(_,i)=>{
+    const d = `${bulan}-${String(i+1).padStart(2,'0')}`;
+    return rows.filter(t=>t.tglTransaksi===d).reduce((s,t)=>s+t.total,0);
+  });
+  const max = Math.max(...dayTotals,1);
+  document.getElementById('lb-bars').innerHTML = dayTotals.map((v,i)=>{
+    const h = Math.max(4, Math.round((v/max)*130));
+    return `<div class="bar-col"><div class="bar" style="height:${h}px" title="${fmtRp(v)}"></div><div class="bar-lbl">${i+1}</div></div>`;
+  }).join('');
+
+  document.getElementById('lb-table-body').innerHTML = rows.length ? rows.map(t=>`
+    <tr>
+      <td class="mono">${t.id}</td>
+      <td>${fmtDate(t.tglTransaksi)}</td>
+      <td>${t.pelanggan}</td>
+      <td>${t.items.map(i=>i.nama).join(', ')}</td>
+      <td>${t.metode}</td>
+      <td>${statusBadge(t.status)}</td>
+      <td class="mono">${fmtRp(t.total)}</td>
+    </tr>`).join('') : `<tr><td colspan="7"><div class="empty-state"><div class="em-icon">&#128197;</div>Tidak ada transaksi pada bulan ini.</div></td></tr>`;
+}
+
+/* Output: Laporan Stok */
+function renderLaporanStok(){
+  document.getElementById('ls-total').textContent = kostumData.length;
+  document.getElementById('ls-tersedia').textContent = kostumData.filter(k=>k.status==='Tersedia').length;
+  document.getElementById('ls-lain').textContent = kostumData.filter(k=>k.status!=='Tersedia').length;
+
+  document.getElementById('ls-table-body').innerHTML = KATEGORI.map(kat=>{
+    const items = kostumData.filter(k=>k.kategori===kat);
+    return `<tr>
+      <td class="cell-main">${kat}</td>
+      <td>${items.length}</td>
+      <td>${items.filter(i=>i.status==='Tersedia').length}</td>
+      <td>${items.filter(i=>i.status==='Disewa').length}</td>
+      <td>${items.filter(i=>i.status==='Perawatan').length}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* Output: Laporan Pengembalian */
+function renderLaporanPengembalian(){
+  document.getElementById('lr-count').textContent = returnsLog.length;
+  document.getElementById('lr-baik').textContent = returnsLog.filter(r=>r.kondisi==='Baik').length;
+  document.getElementById('lr-denda').textContent = fmtRp(returnsLog.reduce((s,r)=>s+r.denda,0));
+
+  document.getElementById('lr-table-body').innerHTML = returnsLog.length ? returnsLog.map(r=>`
+    <tr>
+      <td class="mono">${r.txId}</td>
+      <td>${r.pelanggan}</td>
+      <td>${r.kostum}</td>
+      <td>${fmtDate(r.tglKembaliRencana)}</td>
+      <td>${fmtDate(r.tglKembaliAktual)}</td>
+      <td>${statusBadge(r.kondisi)}</td>
+      <td class="mono">${r.denda>0 ? fmtRp(r.denda) : '-'}</td>
+    </tr>`).join('') : `<tr><td colspan="7"><div class="empty-state"><div class="em-icon">&#128230;</div>Belum ada riwayat pengembalian.</div></td></tr>`;
+}
+
+/* ---------------- MODAL / TOAST HELPERS ---------------- */
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+document.querySelectorAll('.modal-overlay').forEach(ov=>{
+  ov.addEventListener('click', e=>{ if(e.target===ov) ov.classList.remove('active'); });
+});
+</script>
+</body>
+</html>
